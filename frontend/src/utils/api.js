@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: '/api/v1',
-  timeout: 120000,
+  timeout: 180000,
 });
 
 api.interceptors.request.use((config) => {
@@ -25,7 +25,7 @@ export const jd = {
     return api.post('/jd/upload', fd);
   },
   parse: (text) => api.post('/jd/parse', { text }),
-  list: () => api.get('/jd'),
+  list: (archived = false) => api.get('/jd', { params: { archived } }),
   get: (id) => api.get(`/jd/${id}`),
 };
 
@@ -41,10 +41,13 @@ export const resume = {
 
 export const match = {
   analyze: (jd_text, resume_text) => api.post('/match', { jd_text, resume_text }),
+  save: (jd_id, resume_id, match_data) => api.post('/match/save', { jd_id, resume_id, match_data }),
+  getSaved: (jd_id, resume_id) => api.get('/match/saved', { params: { jd_id, resume_id } }),
+  listSaved: () => api.get('/match/saved/all'),
 };
 
 export const questions = {
-  generate: (jd_text, resume_text) => api.post('/questions/generate', { jd_text, resume_text }),
+  generate: (jd_text, resume_text, difficulty = 'mid') => api.post('/questions/generate', { jd_text, resume_text, difficulty }),
 };
 
 export const session = {
@@ -69,6 +72,27 @@ export const report = {
 
 export const candidates = {
   list: () => api.get('/candidates'),
+};
+
+export const tts = {
+  synthesize: async (text, voice = 'default') => {
+    const resp = await fetch('/api/v1/tts/synthesize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice }),
+    });
+    if (!resp.ok) throw new Error('TTS failed');
+    return resp;
+  },
+  status: () => api.get('/tts/status'),
+};
+
+export const aiInterview = {
+  start: (jd_id, resume_id) => api.post('/ai-interview/start', { jd_id, resume_id }),
+  respond: (session_id, response_text) => api.post(`/ai-interview/${session_id}/respond`, { response_text }),
+  get: (session_id) => api.get(`/ai-interview/${session_id}`),
+  end: (session_id) => api.post(`/ai-interview/${session_id}/end`),
+  list: () => api.get('/ai-interview/sessions'),
 };
 
 export default api;

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { resume, jd } from '../utils/api';
 import axios from 'axios';
 import { useToast } from '../App';
+import { Upload, FileText, Users, ArrowRight, Clock, Briefcase, Layers } from 'lucide-react';
 
 export default function ResumeUploadPage() {
   const { toast } = useToast();
@@ -60,19 +61,19 @@ export default function ResumeUploadPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Resume Upload</h1>
-        <p className="text-gray-500 mt-1">Upload candidate resumes for AI analysis</p>
+        <h1 className="page-title">Resume Upload</h1>
+        <p className="page-subtitle">Upload candidate resumes for AI analysis</p>
       </div>
 
       {jds.length > 0 && (
         <div className="card p-5">
-          <h2 className="text-sm font-medium text-gray-700 mb-2">Select JD to match against</h2>
+          <label className="input-label">Select JD to match against</label>
           <select
             value={selectedJd}
             onChange={(e) => setSelectedJd(e.target.value)}
-            className="input-field"
+            className="select-field"
           >
             <option value="">Choose a JD...</option>
             {jds.map(j => (
@@ -83,8 +84,8 @@ export default function ResumeUploadPage() {
       )}
 
       <div
-        className={`card border-2 border-dashed p-12 text-center cursor-pointer transition-colors ${
-          dragActive ? 'border-brand-500 bg-brand-50' : 'border-gray-300 hover:border-gray-400'
+        className={`card border-2 border-dashed p-12 text-center cursor-pointer transition-all ${
+          dragActive ? 'border-brand-500 bg-brand-50/50' : 'border-surface-300 hover:border-surface-400 hover:bg-surface-50/50'
         }`}
         onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
         onDragLeave={() => setDragActive(false)}
@@ -98,28 +99,30 @@ export default function ResumeUploadPage() {
           className="hidden"
           onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
         />
-        <div className="text-4xl mb-4">📋</div>
-        {uploading ? (
+        {uploading || parsing ? (
           <div>
-            <div className="animate-spin h-8 w-8 border-4 border-brand-600 border-t-transparent rounded-full mx-auto mb-3" />
-            <p className="text-gray-600">Uploading...</p>
-          </div>
-        ) : parsing ? (
-          <div>
-            <div className="animate-spin h-8 w-8 border-4 border-brand-600 border-t-transparent rounded-full mx-auto mb-3" />
-            <p className="text-gray-600">AI is parsing the resume...</p>
+            <div className="animate-spin h-8 w-8 border-2 border-brand-600 border-t-transparent rounded-full mx-auto mb-4" />
+            <p className="text-sm font-medium text-surface-700">
+              {uploading ? 'Uploading...' : 'AI is parsing the resume...'}
+            </p>
           </div>
         ) : (
           <div>
-            <p className="text-lg font-medium text-gray-700">Drop a resume file here or click to browse</p>
-            <p className="text-sm text-gray-400 mt-2">PDF or DOCX files up to 10MB</p>
+            <div className="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center mx-auto mb-4">
+              <Upload size={22} className="text-brand-600" />
+            </div>
+            <p className="text-base font-semibold text-surface-700">Drop a resume file here or click to browse</p>
+            <p className="text-sm text-surface-400 mt-1.5">PDF or DOCX files up to 10MB</p>
           </div>
         )}
       </div>
 
-      <div className="card p-5 border-dashed border-2 border-gray-300">
-        <h3 className="font-semibold mb-2">📦 Batch Upload (Multiple)</h3>
-        <p className="text-sm text-gray-500 mb-3">Upload multiple resumes at once</p>
+      <div className="card p-5 border-dashed border-2 border-surface-300">
+        <div className="flex items-center gap-3 mb-1">
+          <Layers size={18} className="text-surface-500" />
+          <h3 className="text-sm font-semibold text-surface-900">Batch Upload</h3>
+        </div>
+        <p className="text-xs text-surface-500 mb-3">Upload multiple resumes at once</p>
         <input ref={batchRef} type="file" multiple accept=".pdf,.docx" className="hidden" onChange={async (e) => {
           if (!e.target.files?.length) return;
           setBatchUploading(true);
@@ -133,62 +136,74 @@ export default function ResumeUploadPage() {
           finally { setBatchUploading(false); }
         }} />
         <button onClick={() => batchRef.current?.click()} disabled={batchUploading} className="btn-secondary">
-          {batchUploading ? 'Uploading...' : '📤 Select Multiple Files'}
+          {batchUploading ? 'Uploading...' : 'Select Multiple Files'}
         </button>
       </div>
 
       {parsed && (
-        <div className="card p-6">
-          <h2 className="text-lg font-semibold mb-4">Parsed Resume: {parsed.name || parsed.candidate_name}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <h3 className="text-sm font-medium text-gray-500 mb-2">Total Experience</h3>
-              <p className="text-2xl font-bold text-gray-900">{parsed.total_experience_years || 0} years</p>
+        <div className="card p-6 space-y-5 animate-slide-up">
+          <div className="flex items-center gap-3 pb-4 border-b border-surface-100">
+            <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+              <Users size={20} className="text-emerald-600" />
             </div>
             <div>
-              <h3 className="text-sm font-medium text-gray-500 mb-2">Relevant Experience</h3>
-              <p className="text-2xl font-bold text-gray-900">{parsed.relevant_experience_years || 0} years</p>
+              <h2 className="text-base font-semibold text-surface-900">{parsed.name || parsed.candidate_name}</h2>
+              <p className="text-xs text-surface-500">Parsed Resume</p>
             </div>
-            <div>
-              <h3 className="text-sm font-medium text-gray-500 mb-2">Skills Count</h3>
-              <p className="text-2xl font-bold text-gray-900">{parsed.technical_skills?.length || 0}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 bg-surface-50 rounded-lg text-center">
+              <p className="text-xs text-surface-500 mb-1">Total Experience</p>
+              <p className="text-xl font-bold text-surface-900">{parsed.total_experience_years || 0} years</p>
+            </div>
+            <div className="p-4 bg-surface-50 rounded-lg text-center">
+              <p className="text-xs text-surface-500 mb-1">Relevant Experience</p>
+              <p className="text-xl font-bold text-surface-900">{parsed.relevant_experience_years || 0} years</p>
+            </div>
+            <div className="p-4 bg-surface-50 rounded-lg text-center">
+              <p className="text-xs text-surface-500 mb-1">Skills Count</p>
+              <p className="text-xl font-bold text-surface-900">{parsed.technical_skills?.length || 0}</p>
             </div>
           </div>
 
           {parsed.technical_skills?.length > 0 && (
-            <div className="mt-4">
-              <h3 className="text-sm font-medium text-gray-500 mb-2">Technical Skills</h3>
-              <div className="flex flex-wrap gap-2">
+            <div>
+              <h3 className="text-xs font-semibold text-surface-500 uppercase tracking-wider mb-2.5">Technical Skills</h3>
+              <div className="flex flex-wrap gap-1.5">
                 {parsed.technical_skills.map((s, i) => (
-                  <span key={i} className="badge-blue">{s.skill} ({s.years}y)</span>
+                  <span key={i} className="badge-info">{s.skill} ({s.years}y)</span>
                 ))}
               </div>
             </div>
           )}
 
           {parsed.education?.length > 0 && (
-            <div className="mt-4">
-              <h3 className="text-sm font-medium text-gray-500 mb-2">Education</h3>
-              <ul className="list-disc list-inside text-gray-700 space-y-1">
+            <div>
+              <h3 className="text-xs font-semibold text-surface-500 uppercase tracking-wider mb-2.5">Education</h3>
+              <ul className="space-y-1.5">
                 {parsed.education.map((e, i) => (
-                  <li key={i}>{e}</li>
+                  <li key={i} className="text-sm text-surface-700 flex items-start gap-2">
+                    <span className="w-1.5 h-1.5 bg-surface-400 rounded-full mt-1.5 flex-shrink-0" />
+                    {e}
+                  </li>
                 ))}
               </ul>
             </div>
           )}
 
           {parsed.notable_projects?.length > 0 && (
-            <div className="mt-4">
-              <h3 className="text-sm font-medium text-gray-500 mb-2">Notable Projects</h3>
+            <div>
+              <h3 className="text-xs font-semibold text-surface-500 uppercase tracking-wider mb-2.5">Notable Projects</h3>
               <div className="space-y-2">
                 {parsed.notable_projects.map((p, i) => (
-                  <div key={i} className="p-3 bg-gray-50 rounded-lg">
-                    <p className="font-medium text-gray-900">{p.name}</p>
-                    <p className="text-sm text-gray-500">Role: {p.role}</p>
+                  <div key={i} className="p-3 bg-surface-50 rounded-lg border border-surface-100">
+                    <p className="text-sm font-medium text-surface-900">{p.name}</p>
+                    <p className="text-xs text-surface-500">Role: {p.role}</p>
                     {p.tech_used?.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1">
+                      <div className="flex flex-wrap gap-1 mt-1.5">
                         {p.tech_used.map((t, j) => (
-                          <span key={j} className="text-xs bg-gray-200 px-2 py-0.5 rounded">{t}</span>
+                          <span key={j} className="badge-neutral text-[11px]">{t}</span>
                         ))}
                       </div>
                     )}
@@ -199,9 +214,10 @@ export default function ResumeUploadPage() {
           )}
 
           {selectedJd && (
-            <div className="mt-6">
+            <div className="pt-2">
               <button onClick={goToMatch} className="btn-primary">
-                Analyze Match →
+                Analyze Match
+                <ArrowRight size={16} />
               </button>
             </div>
           )}
@@ -210,17 +226,19 @@ export default function ResumeUploadPage() {
 
       {resumes.length > 0 && (
         <div className="card">
-          <div className="p-5 border-b border-gray-100">
-            <h2 className="text-lg font-semibold">Uploaded Resumes</h2>
+          <div className="px-5 py-4 border-b border-surface-100">
+            <h2 className="section-title">Uploaded Resumes</h2>
           </div>
           <div className="p-5">
-            <div className="space-y-3">
+            <div className="space-y-1">
               {resumes.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50">
-                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">📋</div>
+                <div key={r.id} className="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-50 transition-colors">
+                  <div className="w-9 h-9 bg-emerald-50 rounded-lg flex items-center justify-center">
+                    <Users size={18} className="text-emerald-600" />
+                  </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-900 truncate">{r.candidate_name}</p>
-                    <p className="text-xs text-gray-500">{new Date(r.created_at).toLocaleDateString()}</p>
+                    <p className="text-sm font-medium text-surface-900 truncate">{r.candidate_name}</p>
+                    <p className="text-xs text-surface-500">{new Date(r.created_at).toLocaleDateString()}</p>
                   </div>
                 </div>
               ))}
